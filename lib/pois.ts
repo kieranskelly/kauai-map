@@ -1,3 +1,5 @@
+import { HISTORY_POIS } from "./history";
+
 // Kauaʻi points of interest.
 //
 // Two sources, merged:
@@ -20,7 +22,16 @@ export type CategoryKey =
   | "treats"
   | "drinks"
   | "grocery"
-  | "town";
+  | "town"
+  | HistoryKey;
+
+export type HistoryKey =
+  | "watershed"
+  | "river"
+  | "ditch"
+  | "drain"
+  | "plantation"
+  | "industry";
 
 export interface Category {
   label: string;
@@ -32,7 +43,7 @@ export interface Category {
 // coffee=red, hikes=green, waterfalls=deep blue, treats=green, drinks=pink,
 // sights=olive, grocery=amber, views/scenic-stops=wine-red). Order here is the
 // order the filter chips render in.
-export const CATEGORIES: Record<CategoryKey, Category> = {
+const TRIP: Record<Exclude<CategoryKey, HistoryKey>, Category> = {
   beach: { label: "Beaches", emoji: "🏖️", color: "#0288d1" },
   view: { label: "Views", emoji: "🌄", color: "#880e4f" },
   hike: { label: "Hikes", emoji: "🥾", color: "#097138" },
@@ -46,6 +57,24 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
   grocery: { label: "Grocery", emoji: "🛒", color: "#f9a825" },
   town: { label: "Towns", emoji: "🏘️", color: "#64748b" },
 };
+
+const HISTORY: Record<HistoryKey, Category> = {
+  watershed: { label: "Watersheds", emoji: "⛰️", color: "#5eead4" },
+  river: { label: "Rivers", emoji: "🏞️", color: "#38bdf8" },
+  ditch: { label: "Irrigation", emoji: "🚰", color: "#fb923c" },
+  drain: { label: "Drainage", emoji: "🌊", color: "#e879f9" },
+  plantation: { label: "Plantations", emoji: "🌾", color: "#bef264" },
+  industry: { label: "1800s Industry", emoji: "⚓", color: "#fcd34d" },
+};
+
+export const CATEGORIES: Record<CategoryKey, Category> = { ...TRIP, ...HISTORY };
+export const TRIP_KEYS = Object.keys(TRIP) as CategoryKey[];
+export const HISTORY_KEYS = Object.keys(HISTORY) as HistoryKey[];
+
+/** No filter → the trip pins alone. History would bury them, so it is opt-in. */
+export function isShown(cat: CategoryKey, selected: CategoryKey[]): boolean {
+  return selected.length ? selected.includes(cat) : cat in TRIP;
+}
 
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[];
 
@@ -71,9 +100,19 @@ export interface Poi {
   lat: number;
   lng: number;
   blurb: string;
+  /** Longer text behind the card's "History" expander. */
+  history?: string;
+  sources?: Source[];
+  /** The pin marks the area; no source gives the exact site. */
+  approx?: boolean;
 }
 
-export const POIS: Poi[] = [
+export interface Source {
+  label: string;
+  url: string;
+}
+
+const TRIP_POIS: Poi[] = [
   // ══ North Shore ═══════════════════════════════════════════════
   {
     id: "tahiti-nui",
@@ -1126,3 +1165,5 @@ export const POIS: Poi[] = [
     blurb: "Smoothies and quick bites near Waimea.",
   },
 ];
+
+export const POIS: Poi[] = [...TRIP_POIS, ...HISTORY_POIS];

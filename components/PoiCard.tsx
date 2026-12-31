@@ -60,7 +60,43 @@ export function PoiCard() {
 
             <p className="mt-2 text-sm leading-relaxed text-white/75">
               {poi.blurb}
+              {poi.approx && (
+                <span className="text-white/45"> Pin location is approximate.</span>
+              )}
             </p>
+
+            {poi.history && (
+              // Keyed so the expander closes when another pin is picked.
+              <details key={poi.id} className="group mt-2 rounded-xl bg-white/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-sm font-semibold text-white/90 [&::-webkit-details-marker]:hidden">
+                  History
+                  <span aria-hidden className="text-white/50 transition-transform group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <p className="px-3 pb-3 text-sm leading-relaxed text-white/75">
+                  {poi.history}
+                </p>
+              </details>
+            )}
+            {poi.sources && (
+              <p className="mt-2 text-[11px] leading-relaxed text-white/45">
+                Sources:{" "}
+                {poi.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && " · "}
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-white/25 hover:text-white/80"
+                    >
+                      {s.label}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
 
             {/* ── Collaboration controls ───────────────────────────────── */}
             <div className="mt-3 flex flex-wrap items-center gap-2">

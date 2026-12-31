@@ -21,7 +21,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import type { TilesRenderer } from "3d-tiles-renderer";
-import { POIS, CATEGORIES, type Poi } from "@/lib/pois";
+import { POIS, CATEGORIES, isShown, type Poi } from "@/lib/pois";
 import { useMapStore } from "@/lib/store";
 
 const D2R = Math.PI / 180;
@@ -126,7 +126,6 @@ function Marker({
 
 export function PhotorealMarkers({ tiles }: { tiles: TilesRenderer }) {
   const selectedCats = useMapStore((s) => s.selectedCats);
-  const showAll = selectedCats.length === 0;
   const geo = useMemo(() => buildGeo(tiles), [tiles]);
 
   // Anchors are world-space positions, filled in progressively as we raycast.
@@ -204,7 +203,7 @@ export function PhotorealMarkers({ tiles }: { tiles: TilesRenderer }) {
   return (
     <group>
       {geo.map(({ poi }) => {
-        if (!showAll && !selectedCats.includes(poi.category)) return null;
+        if (!isShown(poi.category, selectedCats)) return null;
         const anchor = anchors.get(poi.id);
         if (!anchor) return null;
         return <Marker key={poi.id} poi={poi} anchor={anchor} />;

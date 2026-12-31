@@ -23,6 +23,7 @@ import {
 } from "3d-tiles-renderer/plugins";
 import type { TilesRenderer as TilesRendererImpl } from "3d-tiles-renderer";
 import { PhotorealMarkers } from "./PhotorealMarkers";
+import { HistoryOverlay } from "./HistoryOverlay";
 import { PhotorealCameraRig } from "./PhotorealCameraRig";
 import { useMapStore } from "@/lib/store";
 
@@ -166,6 +167,7 @@ export function PhotorealScene() {
       {/* World-space pins + fly-to rig — siblings of <TilesRenderer> on purpose. */}
       {tiles && <PhotorealMarkers tiles={tiles} />}
       {tiles && <PhotorealCameraRig tiles={tiles} />}
+      {tiles && <HistoryOverlay tiles={tiles} />}
     </Canvas>
   );
 }

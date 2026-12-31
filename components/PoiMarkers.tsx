@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import { loadHeightField } from "@/lib/terrain";
 import { lonLatToWorld } from "@/lib/geo";
-import { POIS, CATEGORIES, type Poi } from "@/lib/pois";
+import { POIS, CATEGORIES, isShown, type Poi } from "@/lib/pois";
 import { useMapStore } from "@/lib/store";
 
 const STEM_H = 6;
@@ -78,11 +78,10 @@ function Marker({
 export function PoiMarkers() {
   const hf = use(loadHeightField());
   const selectedCats = useMapStore((s) => s.selectedCats);
-  const showAll = selectedCats.length === 0;
 
   return (
     <group>
-      {POIS.filter((p) => showAll || selectedCats.includes(p.category)).map((poi) => (
+      {POIS.filter((p) => isShown(p.category, selectedCats)).map((poi) => (
         <Marker key={poi.id} poi={poi} pos={lonLatToWorld(hf, poi.lng, poi.lat)} />
       ))}
     </group>

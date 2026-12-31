@@ -2,6 +2,7 @@
 
 import { use, useMemo } from "react";
 import * as THREE from "three";
+import { useDrape } from "./useDrape";
 import { useTexture } from "@react-three/drei";
 import {
   loadHeightField,
@@ -43,10 +44,11 @@ export function Terrain() {
   // what produces the relief/hillshade.
   sat.colorSpace = THREE.SRGBColorSpace;
   sat.anisotropy = 8;
+  const map = useDrape(hf, sat);
 
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial map={sat} roughness={1} metalness={0} />
+      <meshStandardMaterial map={map} roughness={1} metalness={0} />
     </mesh>
   );
 }

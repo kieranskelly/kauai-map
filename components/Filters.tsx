@@ -1,15 +1,34 @@
 "use client";
 
-import { CATEGORIES, CATEGORY_KEYS, textOn } from "@/lib/pois";
+import {
+  CATEGORIES,
+  HISTORY_KEYS,
+  TRIP_KEYS,
+  textOn,
+  type CategoryKey,
+} from "@/lib/pois";
 import { useMapStore } from "@/lib/store";
 
 export function Filters() {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <ChipRow label="Trip" keys={TRIP_KEYS} />
+      <ChipRow label="History" keys={HISTORY_KEYS} />
+    </div>
+  );
+}
+
+function ChipRow({ label, keys }: { label: string; keys: CategoryKey[] }) {
   const selectedCats = useMapStore((s) => s.selectedCats);
   const toggle = useMapStore((s) => s.toggleCategory);
 
   return (
-    <div className="pointer-events-auto flex max-w-[calc(100vw-1rem)] gap-1.5 overflow-x-auto rounded-full bg-black/35 p-1.5 backdrop-blur-md [-ms-overflow-style:none] [scrollbar-width:none]">
-      {CATEGORY_KEYS.map((k) => {
+    <div
+      role="group"
+      aria-label={label}
+      className="pointer-events-auto flex max-w-[calc(100vw-1rem)] gap-1.5 overflow-x-auto rounded-full bg-black/35 p-1.5 backdrop-blur-md [-ms-overflow-style:none] [scrollbar-width:none]"
+    >
+      {keys.map((k) => {
         const c = CATEGORIES[k];
         const on = selectedCats.includes(k);
         return (
